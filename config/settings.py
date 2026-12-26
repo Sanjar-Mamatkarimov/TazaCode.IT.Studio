@@ -5,13 +5,11 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY") or "dev-only-secret-key"
 
-SECRET_KEY = 'django-insecure-$s&n0qr!sw5yqli8)8&$uo@_otj!a#(rh%99pl$ln3n=yb*)_w'
+DEBUG = os.getenv("DEBUG", "0") == "1"
 
-DEBUG = True
-
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
-
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
 
 
 INSTALLED_APPS = [
@@ -199,8 +197,12 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
 ]
 
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "8785968812:AAF9ahgj0o9cJldXZe6x5s6ypIdKwW4X0Rs")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "8436370827")
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TG_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = (
+    os.getenv("TELEGRAM_CHAT_ID")
+    or os.getenv("TG_NOTIFY_CHAT_ID")
+    or os.getenv("TG_ADMIN_CHAT_IDS", "").split(",")[0].strip()
+)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

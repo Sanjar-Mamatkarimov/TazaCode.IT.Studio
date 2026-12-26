@@ -7,10 +7,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BOT_TOKEN = os.environ["8785968812:AAF9ahgj0o9cJldXZe6x5s6ypIdKwW4X0Rs"]
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TG_BOT_TOKEN") or os.getenv("BOT_TOKEN")
 ADMIN_CHAT_IDS = {
     int(x.strip())
-    for x in os.environ.get("TG_ADMIN_CHAT_IDS", "8436370827").split(",")
+    for x in os.environ.get(
+        "TG_ADMIN_CHAT_IDS",
+        os.getenv("TELEGRAM_CHAT_ID") or os.getenv("TG_NOTIFY_CHAT_ID", ""),
+    ).split(",")
     if x.strip()
 }
 
@@ -49,6 +52,8 @@ async def on_lead_status(callback: CallbackQuery) -> None:
 
 
 async def main() -> None:
+    if not BOT_TOKEN:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN is not configured")
     bot = Bot(token=BOT_TOKEN)
     await dp.start_polling(bot)
 
