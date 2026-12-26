@@ -5,26 +5,56 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY") or "dev-only-secret-key"
+SECRET_KEY = (
+    os.getenv("DJANGO_SECRET_KEY")
+    or os.getenv("SECRET_KEY")
+    or "dev-only-secret-key"
+)
 
-DEBUG = os.getenv("DEBUG", "0") == "1"
+DEBUG = (
+    os.getenv("DJANGO_DEBUG", os.getenv("DEBUG", "0")).strip().lower()
+    in ("1", "true", "yes")
+)
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+ALLOWED_HOSTS = list(
+    {
+        h.strip()
+        for raw in (
+            os.getenv("DJANGO_ALLOWED_HOSTS", ""),
+            os.getenv("ALLOWED_HOSTS", ""),
+        )
+        for h in raw.split(",")
+        if h.strip()
+    }
+    | {"127.0.0.1", "localhost", ".onrender.com", "tazacode-web.onrender.com"}
+)
 
+CSRF_TRUSTED_ORIGINS = list(
+    {
+        o.strip().rstrip("/")
+        for raw in (
+            os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", ""),
+            os.getenv("CSRF_TRUSTED_ORIGINS", ""),
+        )
+        for o in raw.split(",")
+        if o.strip()
+    }
+    | {"https://tazacode-web.onrender.com", "https://*.onrender.com"}
+)
 
 INSTALLED_APPS = [
-    'jazzmin',
-    'modeltranslation',
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'corsheaders',
-    'rest_framework',
-    'drf_spectacular',
-    'portfolio',
+    "jazzmin",
+    "modeltranslation",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "corsheaders",
+    "rest_framework",
+    "drf_spectacular",
+    "portfolio",
 ]
 
 JAZZMIN_SETTINGS = {
@@ -81,7 +111,6 @@ JAZZMIN_UI_TWEAKS = {
     "navbar_fixed": True,
     "layout_boxed": False,
     "footer_fixed": False,
-    "sidebar_fixed": True,
     "sidebar": "sidebar-dark-teal",
     "sidebar_nav_small_text": False,
     "sidebar_disable_expand": False,
@@ -90,7 +119,7 @@ JAZZMIN_UI_TWEAKS = {
     "sidebar_nav_legacy_style": False,
     "sidebar_nav_flat_style": False,
     "theme": "darkly",
-    "dark_mode_theme": "darkly",
+    "default_theme_mode": "dark",
     "button_classes": {
         "primary": "btn-outline-success",
         "secondary": "btn-outline-secondary",
@@ -117,25 +146,20 @@ MIDDLEWARE = [
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
-
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
 ]
-
-
-WSGI_APPLICATION = 'config.wsgi.application'
-
 
 DATABASES = {
     "default": {
@@ -154,20 +178,11 @@ if DATABASE_URL:
         ssl_require=not DEBUG,
     )
 
-
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 LANGUAGE_CODE = "ru"
@@ -181,11 +196,9 @@ USE_I18N = True
 TIME_ZONE = "Asia/Bishkek"
 USE_TZ = True
 
-
 MODELTRANSLATION_DEFAULT_LANGUAGE = "ru"
 MODELTRANSLATION_LANGUAGES = ("ru", "ky", "en")
 MODELTRANSLATION_FALLBACK_LANGUAGES = ("ru", "en")
-
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -193,21 +206,28 @@ WHITENOISE_USE_FINDERS = True
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-
-
 MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    "default": {
+        "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
 
-
 CORS_ALLOWED_ORIGINS = [
-    o.strip() for o in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if o.strip()
+    o.strip()
+    for o in os.getenv(
+        "DJANGO_CORS_ALLOWED_ORIGINS",
+        os.getenv("CORS_ALLOWED_ORIGINS", ""),
+    ).split(",")
+    if o.strip()
 ]
 CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
 ]
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TG_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = (
